@@ -7,8 +7,8 @@ use std::fs;
 use std::path::{Path, PathBuf};
 use std::time::Duration;
 
-use opentelex_core::store::Store;
-use opentelex_core::{Error, Result};
+use mcpinbox_core::store::Store;
+use mcpinbox_core::{Error, Result};
 
 use crate::files;
 

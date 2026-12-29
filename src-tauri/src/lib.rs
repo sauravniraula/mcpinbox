@@ -1,4 +1,4 @@
-//! The Opentelex desktop shell: the window, the commands behind it and what the
+//! The MCPInbox desktop shell: the window, the commands behind it and what the
 //! system sees (menus, notifications, Dock badge). The mail work is in `crates/`.
 
 mod commands;
@@ -22,7 +22,7 @@ mod window;
 use std::path::Path;
 use std::time::Duration;
 
-use opentelex_core::store;
+use mcpinbox_core::store;
 use tauri::{App, AppHandle, Builder, Context, Manager, RunEvent, Runtime, WindowEvent};
 use tauri_plugin_dialog::{DialogExt, MessageDialogKind};
 use tauri_plugin_notification::NotificationExt;
@@ -35,7 +35,7 @@ use state::AppState;
 
 /// The name people see. The only other place is `productName` in
 /// tauri.conf.json, and a test keeps the two the same.
-pub const APP_NAME: &str = "Opentelex";
+pub const APP_NAME: &str = "MCPInbox";
 
 /// How long quitting waits for the servers to hang up.
 const STOP_TIMEOUT: Duration = Duration::from_secs(5);
@@ -43,12 +43,12 @@ const STOP_TIMEOUT: Duration = Duration::from_secs(5);
 pub fn run() {
     start_logging();
     // Before the window plugin looks for its file in there.
-    let moved = store::adopt_missovo();
+    let moved = store::adopt_renamed();
     let database = store::default_path();
     let mut builder = Builder::default();
     // A second copy on the same mailbox only brings the first one forward.
     // With its own data folder it is a separate mailbox and may run beside it.
-    if std::env::var_os("OPENTELEX_DATA_DIR").is_none() {
+    if std::env::var_os("MCPINBOX_DATA_DIR").is_none() {
         builder = builder.plugin(tauri_plugin_single_instance::init(|app, arguments, _| {
             if !login_item::is_login_launch(arguments) {
                 window::show(app);
@@ -89,8 +89,8 @@ pub fn run() {
         .setup(move |app| {
             let started = match moved {
                 Ok(moved) => {
-                    if moved {
-                        tracing::info!("took over the mailbox of Missovo");
+                    if let Some(name) = moved {
+                        tracing::info!("took over the mailbox of {name}");
                     }
                     start(app, &database)
                 }
@@ -168,6 +168,11 @@ fn start(app: &mut App, database: &Path) -> Result<(), Box<dyn std::error::Error
         state.mcp_changed(&mcp);
     });
     tauri::async_runtime::spawn_blocking(files::remove_old_copies);
+    // With its own data folder this is not the mailbox the entry was made for.
+    if std::env::var_os("MCPINBOX_DATA_DIR").is_none() {
+        let handle = app.handle().clone();
+        tauri::async_runtime::spawn_blocking(move || login_item::take_over(&handle));
+    }
     tracing::info!("started");
     Ok(())
 }
@@ -211,10 +216,10 @@ fn on_run_event(app: &AppHandle, event: RunEvent) {
 }
 
 /// Goes to stderr. Never log addresses, subjects, mail text or secrets.
-/// `OPENTELEX_LOG` takes targets, for example `opentelex_sync=debug`.
+/// `MCPINBOX_LOG` takes targets, for example `mcpinbox_sync=debug`.
 fn start_logging() {
-    let default = || Targets::new().with_target("opentelex", tracing::Level::INFO);
-    let filter = std::env::var("OPENTELEX_LOG")
+    let default = || Targets::new().with_target("mcpinbox", tracing::Level::INFO);
+    let filter = std::env::var("MCPINBOX_LOG")
         .ok()
         .and_then(|raw| raw.parse::<Targets>().ok())
         .unwrap_or_else(default);

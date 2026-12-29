@@ -2,10 +2,10 @@
 
 use std::time::{Duration, Instant};
 
-use opentelex_core::MailAccess;
-use opentelex_core::models::{Address, FolderRole, Message};
-use opentelex_core::store::Store;
-use opentelex_sync::Event;
+use mcpinbox_core::MailAccess;
+use mcpinbox_core::models::{Address, FolderRole, Message};
+use mcpinbox_core::store::Store;
+use mcpinbox_sync::Event;
 use tauri::{AppHandle, Emitter, Manager, Runtime};
 use tauri_plugin_notification::NotificationExt;
 use tokio::sync::mpsc::UnboundedReceiver;
@@ -136,7 +136,7 @@ fn plain(body: String) -> String {
 }
 
 /// Title, body and whether to play a sound.
-fn describe(store: &Store, ids: &[i64]) -> opentelex_core::Result<Option<(String, String, bool)>> {
+fn describe(store: &Store, ids: &[i64]) -> mcpinbox_core::Result<Option<(String, String, bool)>> {
     let settings = settings::load(store)?;
     if !settings.notifications {
         return Ok(None);
@@ -257,7 +257,7 @@ mod tests {
     #[test]
     fn the_sound_follows_its_setting() {
         let dir = tempfile::tempdir().unwrap();
-        let store = Store::open(&dir.path().join("opentelex.db")).unwrap();
+        let store = Store::open(&dir.path().join("mcpinbox.db")).unwrap();
         let (_, id) = crate::tests::fill(&store);
         let shown = || describe(&store, &[id]).unwrap().map(|(.., sound)| sound);
         assert_eq!(shown(), Some(true), "on unless turned off");

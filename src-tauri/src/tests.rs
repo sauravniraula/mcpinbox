@@ -4,11 +4,11 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::path::PathBuf;
 use std::sync::Arc;
 
-use opentelex_core::MailAccess;
-use opentelex_core::models::{AuthKind, FolderRole, ServerSettings};
-use opentelex_core::store::{Flags, ParsedAttachment, ParsedMessage, Store};
-use opentelex_mcp::{AppHost, ConnectedApp};
-use opentelex_sync::Event;
+use mcpinbox_core::MailAccess;
+use mcpinbox_core::models::{AuthKind, FolderRole, ServerSettings};
+use mcpinbox_core::store::{Flags, ParsedAttachment, ParsedMessage, Store};
+use mcpinbox_mcp::{AppHost, ConnectedApp};
+use mcpinbox_sync::Event;
 use serde_json::{Value, json};
 use tauri::ipc::{CallbackFn, InvokeBody};
 use tauri::test::{INVOKE_KEY, MockRuntime, get_ipc_response, mock_builder};
@@ -89,7 +89,7 @@ impl Fixture {
     fn new() -> Self {
         let folder = tempfile::tempdir().unwrap();
         let secrets = Arc::new(FileSecrets::new(folder.path().join("secrets.json")));
-        let database = folder.path().join("opentelex.db");
+        let database = folder.path().join("mcpinbox.db");
         let app = crate::with_commands(mock_builder())
             .build(crate::context())
             .unwrap();
@@ -110,7 +110,7 @@ impl Fixture {
     }
 
     fn database(&self) -> PathBuf {
-        self.folder.path().join("opentelex.db")
+        self.folder.path().join("mcpinbox.db")
     }
 
     fn call(&self, command: &str, arguments: Value) -> Result<Value, Value> {
@@ -514,7 +514,7 @@ fn attachments_are_only_written_where_the_user_said() {
     fixture.ok("save_attachment", arguments);
     assert_eq!(std::fs::read(&target).unwrap(), b"content");
 
-    let elsewhere = std::env::temp_dir().join("opentelex-test-not-picked.txt");
+    let elsewhere = std::env::temp_dir().join("mcpinbox-test-not-picked.txt");
     fixture.error("save_attachment", json!({ "id": id, "path": elsewhere }));
     assert!(!elsewhere.exists());
     fixture.stop();
@@ -793,12 +793,12 @@ fn requests_open_forms_and_pages_but_no_addresses() {
             json!({ "what": "password", "accountId": account }),
         ),
         (
-            "open_in_opentelex",
+            "open_in_mcpinbox",
             json!({ "what": "thread", "threadId": thread }),
             json!({ "what": "thread", "threadId": thread }),
         ),
         (
-            "open_in_opentelex",
+            "open_in_mcpinbox",
             json!({ "what": "settings", "tab": "mcp" }),
             json!({ "what": "settings", "tab": "mcp" }),
         ),
@@ -808,7 +808,7 @@ fn requests_open_forms_and_pages_but_no_addresses() {
         assert_eq!(opened.try_recv().unwrap(), expected, "{kind}");
     }
     let args = json!({ "what": "view", "query": { "search": "from:bo" } });
-    fixture.request("open_in_opentelex", args).unwrap();
+    fixture.request("open_in_mcpinbox", args).unwrap();
     assert_eq!(opened.try_recv().unwrap()["query"]["search"], "from:bo");
 
     for args in [
@@ -817,7 +817,7 @@ fn requests_open_forms_and_pages_but_no_addresses() {
         json!({ "what": "thread", "threadId": thread, "url": "https://example.com" }),
         json!({ "what": "settings", "tab": "https://example.com" }),
     ] {
-        assert!(fixture.request("open_in_opentelex", args).is_err());
+        assert!(fixture.request("open_in_mcpinbox", args).is_err());
     }
     let known = json!({ "email": "a@gmail.com" });
     let known = fixture.request("detect_settings", known).unwrap();

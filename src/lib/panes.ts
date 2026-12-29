@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useState } from "react";
 
-const KEY = "opentelex.panes";
+const KEY = "mcpinbox.panes";
 const LIMITS = { sidebar: [180, 320], list: [280, 560] } as const;
 const DEFAULTS = { sidebar: 228, list: 392 };
 /** The reader never gets narrower than this. */

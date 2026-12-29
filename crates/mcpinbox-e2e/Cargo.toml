@@ -1,0 +1,15 @@
+[package]
+name = "mcpinbox-e2e"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+mail-builder = "2.0.2"
+mcpinbox-core = { version = "0.2.0", path = "../mcpinbox-core" }
+
+[dev-dependencies]
+mcpinbox-auth = { path = "../mcpinbox-auth" }
+mcpinbox-smtp = { path = "../mcpinbox-smtp" }
+mcpinbox-sync = { path = "../mcpinbox-sync" }
+tempfile = "3.27.0"
+tokio = { version = "1.55.0", features = ["macros", "rt-multi-thread", "time"] }

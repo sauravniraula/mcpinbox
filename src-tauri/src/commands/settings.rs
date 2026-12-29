@@ -1,4 +1,4 @@
-use opentelex_core::MailAccess;
+use mcpinbox_core::MailAccess;
 use serde::{Deserialize, Serialize};
 use tauri::{AppHandle, Runtime, State};
 
@@ -46,14 +46,14 @@ impl Default for AppSettings {
 }
 
 /// Unreadable settings count as unset, so a bad value cannot lock the user out.
-pub fn load(store: &dyn MailAccess) -> opentelex_core::Result<AppSettings> {
+pub fn load(store: &dyn MailAccess) -> mcpinbox_core::Result<AppSettings> {
     let stored = store.setting(KEY)?;
     Ok(stored
         .and_then(|value| serde_json::from_value(value).ok())
         .unwrap_or_default())
 }
 
-fn save(store: &dyn MailAccess, settings: &AppSettings) -> opentelex_core::Result<()> {
+fn save(store: &dyn MailAccess, settings: &AppSettings) -> mcpinbox_core::Result<()> {
     store.set_setting(KEY, &serde_json::to_value(settings)?)
 }
 
