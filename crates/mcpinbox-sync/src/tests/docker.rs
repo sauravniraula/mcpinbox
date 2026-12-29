@@ -452,7 +452,7 @@ async fn drafts(dovecot: &Dovecot, rig: &mut Rig, id: i64) {
     edit(&draft, "Mine");
     let key = mcpinbox_mime::parse_draft(dovecot.raw("Drafts")[0].as_bytes()).key;
     let theirs = format!(
-        "X-Opentelex-Draft: {}\r\n{}",
+        "X-MCPInbox-Draft: {}\r\n{}",
         key.unwrap(),
         written("d2", "Theirs")
     );
@@ -492,7 +492,7 @@ async fn drafts(dovecot: &Dovecot, rig: &mut Rig, id: i64) {
     let sent = dovecot.raw("Sent").pop().unwrap();
     let head = sent.split_once("\r\n\r\n").unwrap().0.to_lowercase();
     assert!(
-        !head.contains("opentelex") && !head.contains("bcc"),
+        !head.contains("mcpinbox") && !head.contains("bcc"),
         "{head}"
     );
     store.delete_draft(find("Theirs")).unwrap();

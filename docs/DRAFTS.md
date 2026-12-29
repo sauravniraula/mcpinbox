@@ -13,7 +13,8 @@ work with. The sync engine keeps it equal to the server's Drafts folder.
 ## Server sync
 
 **Identity.** Each draft gets a random key when it is first saved. The uploaded copy carries it as
-`X-Opentelex-Draft: <key>`, a name from before the app was renamed, and has its own Message-ID. The
+`X-MCPInbox-Draft: <key>` and has its own Message-ID. Up to 0.2.0 the header was `X-Opentelex-Draft`,
+which still counts. The
 header is trusted only in the Drafts folder, and neither it nor `Bcc` may appear in mail that is sent.
 
 **Up.** A draft is uploaded once it has not changed for 15 seconds, or at once when its window is

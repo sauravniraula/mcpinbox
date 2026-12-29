@@ -2777,7 +2777,7 @@ checksum = "47e1ffaa40ddd1f3ed91f717a33c8c0ee23fff369e3aa8772b9605cc1d22f4c3"
 
 [[package]]
 name = "mcpinbox"
-version = "0.2.0"
+version = "0.2.1"
 dependencies = [
  "async-trait",
  "base64 0.22.1",
@@ -2812,7 +2812,7 @@ dependencies = [
 
 [[package]]
 name = "mcpinbox-auth"
-version = "0.2.0"
+version = "0.2.1"
 dependencies = [
  "base64 0.23.1",
  "futures-util",
@@ -2832,7 +2832,7 @@ dependencies = [
 
 [[package]]
 name = "mcpinbox-core"
-version = "0.2.0"
+version = "0.2.1"
 dependencies = [
  "rusqlite",
  "serde",
@@ -2844,7 +2844,7 @@ dependencies = [
 
 [[package]]
 name = "mcpinbox-e2e"
-version = "0.2.0"
+version = "0.2.1"
 dependencies = [
  "mail-builder",
  "mcpinbox-auth",
@@ -2857,7 +2857,7 @@ dependencies = [
 
 [[package]]
 name = "mcpinbox-mcp"
-version = "0.2.0"
+version = "0.2.1"
 dependencies = [
  "async-trait",
  "axum",
@@ -2884,7 +2884,7 @@ dependencies = [
 
 [[package]]
 name = "mcpinbox-mime"
-version = "0.2.0"
+version = "0.2.1"
 dependencies = [
  "ammonia",
  "cssparser",
@@ -2899,7 +2899,7 @@ dependencies = [
 
 [[package]]
 name = "mcpinbox-smtp"
-version = "0.2.0"
+version = "0.2.1"
 dependencies = [
  "base64 0.23.1",
  "mcpinbox-core",
@@ -2911,7 +2911,7 @@ dependencies = [
 
 [[package]]
 name = "mcpinbox-sync"
-version = "0.2.0"
+version = "0.2.1"
 dependencies = [
  "base64 0.23.1",
  "bytes",

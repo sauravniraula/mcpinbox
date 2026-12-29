@@ -23,9 +23,9 @@ pub fn parse(raw: &[u8]) -> ParsedMessage {
 
 /// Tells the copies of one draft from those of others. Means nothing outside
 /// the Drafts folder, and never leaves with mail that is sent.
-/// Keeps the name the app had when it was introduced: drafts that are on servers
-/// already carry it, and other computers may still run an older version.
-pub const DRAFT_HEADER: &str = "X-Opentelex-Draft";
+pub const DRAFT_HEADER: &str = "X-MCPInbox-Draft";
+/// The name up to version 0.2.0. Drafts that are on servers may still carry it.
+pub const OLD_DRAFT_HEADER: &str = "X-Opentelex-Draft";
 
 /// A message from the Drafts folder. Never fails, like `parse`.
 pub fn parse_draft(raw: &[u8]) -> ParsedDraft {

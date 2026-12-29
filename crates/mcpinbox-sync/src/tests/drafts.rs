@@ -29,7 +29,7 @@ fn written(id: &str, text: &str) -> Vec<u8> {
 }
 
 fn keyed(key: &str, id: &str, text: &str) -> Vec<u8> {
-    let head = format!("X-Opentelex-Draft: {key}\r\n");
+    let head = format!("X-MCPInbox-Draft: {key}\r\n");
     [head.as_bytes(), &written(id, text)].concat()
 }
 
@@ -134,7 +134,7 @@ async fn a_draft_goes_up_and_its_older_copy_goes_away() {
         agree("upload", &fake, &rig, id, &["One"]).await;
         let first = raw(&fake, 1);
         let head = first.split_once("\r\n\r\n").unwrap().0;
-        assert!(head.contains("\r\nX-Opentelex-Draft: "), "{head}");
+        assert!(head.contains("\r\nX-MCPInbox-Draft: "), "{head}");
         assert!(head.contains("\r\nBcc: <secret@example.org>"), "{head}");
         let flags: Vec<_> = fake.lock().mail(DRAFTS)[&1].flags.iter().cloned().collect();
         assert_eq!(flags, ["\\Draft", "\\Seen"]);
@@ -152,8 +152,8 @@ async fn a_draft_goes_up_and_its_older_copy_goes_away() {
             line.to_owned()
         };
         assert_eq!(
-            line(&first, "X-Opentelex-Draft"),
-            line(&second, "X-Opentelex-Draft")
+            line(&first, "X-MCPInbox-Draft"),
+            line(&second, "X-MCPInbox-Draft")
         );
         assert_ne!(line(&first, "Message-ID"), line(&second, "Message-ID"));
         assert_eq!(rig.store.drafts().unwrap()[0].id, draft.id);
@@ -445,7 +445,7 @@ async fn sending_takes_the_copy_away_and_nothing_goes_up_before() {
     for raw in [sent, filed] {
         let raw = raw.to_lowercase();
         assert!(raw.contains("approved"));
-        for secret in ["opentelex-draft", &key, "\nbcc:", "secret@"] {
+        for secret in ["mcpinbox-draft", &key, "\nbcc:", "secret@"] {
             assert!(!raw.contains(secret), "{secret} in {raw}");
         }
     }

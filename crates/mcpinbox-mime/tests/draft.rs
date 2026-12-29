@@ -61,7 +61,7 @@ fn text(raw: &[u8]) -> String {
 const FORMATTED: &str = concat!(
     "From: Jane <jane@a.example>\r\nTo: old@b.example\r\nBcc: hidden@b.example\r\n",
     "Subject: Old\r\nMessage-ID: <old@a.example>\r\nIn-Reply-To: <q@b.example>\r\n",
-    "X-Opentelex-Draft: 0123456789abcdef0123456789abcdef\r\nX-Mailer: Other\r\n",
+    "X-MCPInbox-Draft: 0123456789abcdef0123456789abcdef\r\nX-Mailer: Other\r\n",
     "MIME-Version: 1.0\r\nContent-Type: multipart/alternative;\r\n boundary=\"b1\"\r\n\r\n",
     "--b1\r\nContent-Type: text/plain; charset=utf-8\r\n\r\nSome bold words\r\n",
     "--b1\r\nContent-Type: text/html; charset=utf-8\r\n\r\n<div>Some <b>bold</b> words</div>\r\n--b1--\r\n",
@@ -152,7 +152,7 @@ fn only_the_headers_of_a_formatted_draft_are_replaced() {
         "MIME-Version:",
         "Subject:",
         "Message-ID:",
-        "X-Opentelex-Draft:",
+        "X-MCPInbox-Draft:",
     ] {
         assert_eq!(raw.matches(once).count(), 1, "{once} {raw}");
     }
@@ -171,10 +171,7 @@ fn neither_key_nor_bcc_is_sent() {
         );
         let raw = text(&out.raw).to_lowercase();
         let head = raw.split_once("\r\n\r\n").unwrap().0;
-        assert!(
-            !raw.contains("opentelex") && !raw.contains("mcpinbox") && !raw.contains(KEY),
-            "{raw}"
-        );
+        assert!(!raw.contains("mcpinbox") && !raw.contains(KEY), "{raw}");
         assert!(
             !head.contains("\r\nbcc") && !raw.contains("secret@"),
             "{raw}"
@@ -235,7 +232,17 @@ fn only_real_keys_count() {
         "0123456789ABCDEF0123456789ABCDEF",
         "0123456789abcdef0123456789abcdef0",
     ] {
-        let raw = format!("X-Opentelex-Draft: {bad}\r\n\r\nx");
+        let raw = format!("X-MCPInbox-Draft: {bad}\r\n\r\nx");
         assert_eq!(parse_draft(raw.as_bytes()).key, None, "{bad}");
     }
+}
+
+/// Drafts that version 0.2.0 and older put on the server.
+#[test]
+fn the_old_header_still_counts() {
+    let key = |header: &str| draft_ids(format!("{header}\r\n").as_bytes()).1;
+    let (old, other) = (format!("X-Opentelex-Draft: {KEY}"), "f".repeat(32));
+    assert_eq!(key(&old).as_deref(), Some(KEY));
+    let both = format!("{old}\r\nX-MCPInbox-Draft: {other}");
+    assert_eq!(key(&both), Some(other));
 }
