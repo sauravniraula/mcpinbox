@@ -2,8 +2,8 @@
 
 use mcpinbox_core::models::Address;
 
-use crate::DRAFT_HEADER;
 use crate::headers::{Headers, line_at};
+use crate::{DRAFT_HEADER, OLD_DRAFT_HEADER};
 
 #[derive(Default)]
 pub struct Head {
@@ -22,9 +22,9 @@ pub fn head(raw: &[u8]) -> Head {
     };
     Head {
         message_id: headers.ids("message-id").into_iter().next(),
-        key: headers
-            .text(&DRAFT_HEADER.to_ascii_lowercase())
-            .filter(is_key),
+        key: [DRAFT_HEADER, OLD_DRAFT_HEADER]
+            .iter()
+            .find_map(|name| headers.text(&name.to_ascii_lowercase()).filter(is_key)),
         bcc: headers.addresses("bcc"),
     }
 }

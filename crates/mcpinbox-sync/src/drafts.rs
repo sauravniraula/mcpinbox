@@ -248,8 +248,9 @@ impl Session<'_> {
 
     async fn draft_heads(&mut self, folder: i64, uids: &[u32]) -> Res<HashMap<u32, Head>> {
         let what = format!(
-            "(UID RFC822.SIZE BODY.PEEK[HEADER.FIELDS (MESSAGE-ID {})])",
-            mcpinbox_mime::DRAFT_HEADER.to_ascii_uppercase()
+            "(UID RFC822.SIZE BODY.PEEK[HEADER.FIELDS (MESSAGE-ID {} {})])",
+            mcpinbox_mime::DRAFT_HEADER.to_ascii_uppercase(),
+            mcpinbox_mime::OLD_DRAFT_HEADER.to_ascii_uppercase()
         );
         let mut found: BTreeMap<u32, Fetch> = BTreeMap::new();
         for set in sets(uids) {
