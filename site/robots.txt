@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://opentelex.pages.dev/sitemap.xml
+Sitemap: https://mcpinbox.pages.dev/sitemap.xml

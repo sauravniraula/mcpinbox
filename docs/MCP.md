@@ -1,7 +1,7 @@
 # MCP
 
-Opentelex's MCP server speaks streamable HTTP and uses OAuth. There is no stdio server and no
-separate program: `crates/opentelex-mcp` is a library that the app runs while it is open.
+MCPInbox's MCP server speaks streamable HTTP and uses OAuth. There is no stdio server and no
+separate program: `crates/mcpinbox-mcp` is a library that the app runs while it is open.
 
 ## Address
 
@@ -26,7 +26,7 @@ OAuth 2.1 as in the MCP authorization spec (check the current revision):
   desktop clients that need them (Cursor uses `cursor://`; check).
 - `/authorize`: PKCE S256 required, exact redirect match, `state` returned, `resource` checked,
   `iss` added to the answer. The page is static, cannot approve anything, and shows a
-  four-digit code: "Allow this app in Opentelex". **The decision is made in Opentelex's own window**,
+  four-digit code: "Allow this app in MCPInbox". **The decision is made in MCPInbox's own window**,
   so no web page can click it. The browser page then goes on to the app by itself.
 - `/token`: codes are single use and live one minute. Access tokens live one hour, refresh
   tokens 60 days and rotate; reuse of an old one ends that app's access. `/revoke` too.
@@ -43,7 +43,7 @@ the token that opened them.
 ## Parity
 
 Everything the app can do is available over MCP. This table is the contract: each command in
-`src/lib/types.ts` maps to a tool. A test in `crates/opentelex-mcp` reads `types.ts` and fails when
+`src/lib/types.ts` maps to a tool. A test in `crates/mcpinbox-mcp` reads `types.ts` and fails when
 a command is missing here.
 
 | Command | Tool | Needs | Runs in |
@@ -74,10 +74,10 @@ a command is missing here.
 | app_settings | get_settings | - | store |
 | set_app_settings | update_settings | manage | app |
 | mcp_server, mcp_apps | get_settings (address and this app's own permissions only) | - | server |
-| set_mcp_server, update_mcp_app, disconnect_mcp_app, mcp_requests, answer_mcp_request | open_in_opentelex (settings, mcp): only the user can change these | - | app |
+| set_mcp_server, update_mcp_app, disconnect_mcp_app, mcp_requests, answer_mcp_request | open_in_mcpinbox (settings, mcp): only the user can change these | - | app |
 
 Beyond the app: save_summary, set_categories (changes), list_uncategorised,
-open_in_opentelex to show a thread, draft, search or settings page, and the tools for cleaning
+open_in_mcpinbox to show a thread, draft, search or settings page, and the tools for cleaning
 up below: summarize_mail, preview_bulk_update, check_bulk_update (no switch), apply_bulk_update,
 undo_bulk_update (changes).
 
@@ -127,7 +127,7 @@ has written are skipped unless `include_starred`, `include_attachments` or `incl
 
 **The mail server** gets the changes from the same queue as any other change, 250 messages to a
 command, each retried on its own with growing pauses. What it refuses for good is taken back in
-Opentelex too and reported as refused with the reason. A batch keeps what it did to each message,
+MCPInbox too and reported as refused with the reason. A batch keeps what it did to each message,
 so nothing counts as confirmed before the server has said so and where a moved message is now.
 
 **Undo** works for 30 days and while the server is still busy. Messages return to their folders,
@@ -146,7 +146,7 @@ Reading comes with the connection. `allowChanges`, `allowSend` and `allowManage`
 connected app and all off unless the user turns them on while connecting or later. No tool can
 change them. Summaries, searches and previews only read; applying and undoing need changes.
 Attaching a local file, sending a draft with attachments, removing an account, turning on remote
-images, turning off notifications and changing a signature always ask in Opentelex.
+images, turning off notifications and changing a signature always ask in MCPInbox.
 
 ## Work that needs the app
 

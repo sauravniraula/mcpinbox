@@ -1,20 +1,20 @@
 [package]
-name = "opentelex"
+name = "mcpinbox"
 version.workspace = true
 edition.workspace = true
-default-run = "opentelex"
+default-run = "mcpinbox"
 
 [lib]
-name = "opentelex_app"
+name = "mcpinbox_app"
 
 [dependencies]
 async-trait = "0.1"
 base64 = "0.22"
-opentelex-auth = { version = "0.1.0", path = "../crates/opentelex-auth" }
-opentelex-core = { version = "0.1.0", path = "../crates/opentelex-core" }
-opentelex-mcp = { version = "0.1.0", path = "../crates/opentelex-mcp" }
-opentelex-smtp = { version = "0.1.0", path = "../crates/opentelex-smtp" }
-opentelex-sync = { version = "0.1.0", path = "../crates/opentelex-sync" }
+mcpinbox-auth = { version = "0.2.0", path = "../crates/mcpinbox-auth" }
+mcpinbox-core = { version = "0.2.0", path = "../crates/mcpinbox-core" }
+mcpinbox-mcp = { version = "0.2.0", path = "../crates/mcpinbox-mcp" }
+mcpinbox-smtp = { version = "0.2.0", path = "../crates/mcpinbox-smtp" }
+mcpinbox-sync = { version = "0.2.0", path = "../crates/mcpinbox-sync" }
 serde = { version = "1.0.230", features = ["derive"] }
 serde_json = "1.0.157"
 tauri = { version = "2.13.1", features = [] }

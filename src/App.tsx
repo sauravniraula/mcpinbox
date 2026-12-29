@@ -35,7 +35,7 @@ export function App() {
         <EmptyState
           tone="error"
           icon={<TriangleAlert size={24} strokeWidth={1.5} />}
-          title="Opentelex could not start"
+          title="MCPInbox could not start"
           text={bootError}
           action={hasHost && <Button onClick={() => void boot()}>Try again</Button>}
         />

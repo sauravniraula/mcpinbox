@@ -1,8 +1,8 @@
 use std::time::{SystemTime, UNIX_EPOCH};
 
-use opentelex_core::MailAccess;
-use opentelex_core::models::{Draft, OutboxItem};
-use opentelex_sync::Event;
+use mcpinbox_core::MailAccess;
+use mcpinbox_core::models::{Draft, OutboxItem};
+use mcpinbox_sync::Event;
 use tauri::State;
 
 use super::settings;

@@ -7,20 +7,20 @@ set -eu
 deb=$(realpath "$1") appimage=$(realpath "$2")
 chmod +x "$appimage"
 apt-get install -y --no-install-recommends "$deb" >/dev/null
-command -v opentelex >/dev/null
+command -v mcpinbox >/dev/null
 
-cat > /tmp/opentelex-smoke.sh <<'END'
+cat > /tmp/mcpinbox-smoke.sh <<'END'
 set -eu
 openbox >/dev/null 2>&1 &
-export OPENTELEX_LOG=opentelex=debug,opentelex_app=debug
-OPENTELEX_DATA_DIR=$(mktemp -d)
-export OPENTELEX_DATA_DIR
-log=$OPENTELEX_DATA_DIR/log.txt
+export MCPINBOX_LOG=mcpinbox=debug,mcpinbox_app=debug
+MCPINBOX_DATA_DIR=$(mktemp -d)
+export MCPINBOX_DATA_DIR
+log=$MCPINBOX_DATA_DIR/log.txt
 "$1" > "$log" 2>&1 &
 pid=$!
 fail() { echo "FAILED: $2 ($1)"; cat "$log"; kill "$pid" 2>/dev/null || true; exit 1; }
 n=0
-until wmctrl -l | grep -q "Opentelex$"; do
+until wmctrl -l | grep -q "MCPInbox$"; do
   n=$((n + 1))
   [ "$n" -lt 60 ] || fail "$1" "no window"
   sleep 0.5
@@ -28,7 +28,7 @@ done
 sleep 4
 kill -0 "$pid" 2>/dev/null || fail "$1" "it stopped by itself"
 [ -z "${SCREENS:-}" ] || import -window root "$SCREENS/$(basename "$1").png"
-wmctrl -c Opentelex
+wmctrl -c MCPInbox
 n=0
 while kill -0 "$pid" 2>/dev/null; do
   n=$((n + 1))
@@ -40,6 +40,6 @@ grep -q "everything saved: true" "$log" || fail "$1" "the page did not answer"
 grep -q "stopped" "$log" || fail "$1" "it did not stop cleanly"
 echo "ok: $1"
 END
-for app in opentelex "$appimage"; do
-  dbus-run-session -- xvfb-run -a -s "-screen 0 1280x900x24" sh /tmp/opentelex-smoke.sh "$app"
+for app in mcpinbox "$appimage"; do
+  dbus-run-session -- xvfb-run -a -s "-screen 0 1280x900x24" sh /tmp/mcpinbox-smoke.sh "$app"
 done
